@@ -1,0 +1,30 @@
+name: hunt
+on: workflow_dispatch
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: pip install -q fpylll cysignals
+      - name: slice
+        run: |
+          S=$(( ${{ matrix.chunk }} * 8 + 1 )); E=$(( S + 7 ))
+          sed -n "${S},${E}p" targets.txt > slice.txt; cat slice.txt
+      - name: run
+        run: python driver.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: |
+            hits/
+            logs/
+          if-no-files-found: ignore
